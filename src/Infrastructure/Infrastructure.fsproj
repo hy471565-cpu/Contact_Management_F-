@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Infrastructure layer: JSON file persistence for the contact store.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Domain.fsproj" />
+    <ProjectReference Include="..\Application\Application.fsproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="ContactRepository.fs" />
+  </ItemGroup>
+
+</Project>
