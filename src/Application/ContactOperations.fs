@@ -97,7 +97,7 @@ module ContactOperations =
         | Ok () ->
             match Map.tryFind id store with
             | None -> Error (ContactNotFound id)
-            | Some existing ->
+            | Some _ ->
                 if isDuplicate store name phone (Some id) then
                     Error DuplicateContact
                 else
@@ -107,8 +107,6 @@ module ContactOperations =
                         Phone = phone.Trim()
                         Email = email.Trim()
                     }
-                    // 'existing' is bound to satisfy analyzers; update replaces it in the map.
-                    let _ = existing
                     Ok (Map.add id updated store, updated)
 
     /// FEATURE D: Delete a contact immutably.

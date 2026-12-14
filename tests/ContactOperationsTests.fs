@@ -76,7 +76,7 @@ module ContactOperationsTests =
                 | Ok (s2, _) -> s2
                 | Error e -> failwithf "%A" e
         let results = ContactOperations.searchByName store "ali"
-        Assert.Single(results)
+        Assert.Single(results) |> ignore
         Assert.Equal("Alice Smith", results.Head.Name)
         let results2 = ContactOperations.searchByName store "SMITH"
         Assert.Single(results2)
@@ -97,7 +97,7 @@ module ContactOperationsTests =
             | Error e -> failwithf "%A" e
         // different formatting, same digits -> match
         let hits = ContactOperations.searchByPhone store "15551234567"
-        Assert.Single(hits)
+        Assert.Single(hits) |> ignore
         // partial phone does not match
         Assert.Empty(ContactOperations.searchByPhone store "5551234")
 
