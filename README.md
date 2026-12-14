@@ -4,19 +4,20 @@ University project (Project 8): a program to manage a list of contacts —
 adding, updating, searching and deleting contacts — built with **F#**, **.NET**,
 **Windows Forms** and functional programming techniques.
 
-## Features (official requirements)
+## Features (official requirements + team extensions)
 
 | Requirement | Implementation |
 |---|---|
-| A. Add contacts (name, phone, email) | `ContactOperations.tryAddContact` + **Add** button |
-| B. Search by name (partial, case-insensitive) | `ContactOperations.searchByName` + **Search by Name** |
-| B. Search by phone (exact) | `ContactOperations.searchByPhone` + **Search by Phone** |
-| C. Edit contact details | `ContactOperations.tryUpdateContact` + **Edit** button |
-| D. Delete contacts | `ContactOperations.tryDeleteContact` + **Delete** button (with confirmation) |
+| A. Add contacts (name, phone, email) | `ContactOperations.tryAddContact` + **Add** button; strict validation (name 2–100 chars, phone 7–15 digits/no letters, email format), normalized email storage, duplicate detection |
+| B. Search by name (partial, case-insensitive) | `ContactOperations.searchByName` + `searchByNameRanked` (match scoring) + **Search by Name** |
+| B. Search by phone (exact) | `ContactOperations.searchByPhone` + **Search by Phone**; `searchByPhonePartial` for digit-substring matching |
+| B+. Search all fields | `ContactOperations.searchAll` (name OR phone digits OR email) + **Search All** button |
+| C. Edit contact details | `ContactOperations.tryUpdateContact` + dedicated edit mode (**Edit** → **Save**/**Cancel**) |
+| D. Delete contacts | `ContactOperations.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog + JSON-lines audit log |
 | Map/Record storage | `Contact` F# record stored in an immutable `Map<ContactId, Contact>` |
-| FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates |
-| Windows Forms UI | `src/App/MainForm.fs` |
-| Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) |
+| FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates, `EditMode` state machine |
+| Windows Forms UI | `src/App/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
+| Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) + `AuditLog` (`audit.log`) |
 
 ## Requirements-to-code mapping
 
@@ -51,6 +52,17 @@ Contacts persist between runs in `%LocalAppData%\ContactManager\contacts.json`.
 
 ```bash
 dotnet test ContactManager.slnx
+```
+
+The suite contains **40 xUnit tests** (17 core + 23 member-task tests).
+In CI (`.github/workflows/ci.yml`) all tests execute and pass on the
+Windows runner; locally, Smart App Control may block unsigned test DLLs.
+
+Smoke-test alternative that does not require building the solution
+(useful on machines where Smart App Control blocks unsigned DLLs):
+
+```bash
+dotnet fsi scripts/verify.fsx   # 30 checks; exits non-zero on failure
 ```
 
 > Note: on machines with **Smart App Control** enabled (Windows 11), freshly

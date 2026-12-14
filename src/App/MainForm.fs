@@ -15,6 +15,7 @@ type MainForm() =
     // ---- State -------------------------------------------------------------
     let mutable store = ContactRepository.load None
     let mutable currentFilter : (ContactStore -> Contact list) = fun s -> ContactOperations.allContacts s
+    let mutable editMode = EditMode.Browsing
 
     // ---- Controls ----------------------------------------------------------
     let nameBox = TextBox(PlaceholderText = "Name", Width = 180)
@@ -31,23 +32,38 @@ type MainForm() =
         MultiSelect = false,
         AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill)
 
+    let emptyState =
+        Label(Dock = DockStyle.Fill,
+              TextAlign = ContentAlignment.MiddleCenter,
+              Text = "No contacts found.",
+              ForeColor = Color.Gray,
+              Visible = false)
+
+    let gridPanel = Panel(Dock = DockStyle.Fill)
+
     let statusLabel = Label(Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoSize = false)
 
-    // ---- Helpers ------------------------------------------------------------
-    let setStatus (msg: string) = statusLabel.Text <- msg
+    // Buttons whose text/visibility is toggled by edit mode must be fields so
+    // member methods can reach them.
+    let addButton = Button(AutoSize = true, Padding = Padding(8, 4, 8, 4))
+    let cancelButton = Button(Text = "Cancel", AutoSize = true, Padding = Padding(8, 4, 8, 4), Visible = false)
 
-    let clearFields () =
-        nameBox.Text <- ""; phoneBox.Text <- ""; emailBox.Text <- ""
+    // ---- Pure-ish helpers (no button references) ----------------------------
+    let setStatus (msg: string) = statusLabel.Text <- msg
 
     let describeError (e: ContactError) : string =
         match e with
         | EmptyName -> "Name is required."
-        | InvalidName -> "Name must be at least 2 characters."
-        | InvalidPhone -> "Phone must contain 7-15 digits."
+        | NameTooLong -> "Name must be 100 characters or fewer."
+        | InvalidName -> "Name must be 2-100 characters without control characters."
+        | InvalidPhone -> "Phone must contain 7-15 digits and no letters."
         | InvalidEmail -> "Enter a valid email address."
         | DuplicateContact -> "A contact with the same name and phone already exists."
         | ContactNotFound _ -> "Contact not found."
         | NoContactSelected -> "Please select a contact first."
+
+    let clearFields () =
+        nameBox.Text <- ""; phoneBox.Text <- ""; emailBox.Text <- ""
 
     let selectedContactId () : ContactId option =
         if grid.SelectedRows.Count > 0 then
@@ -62,6 +78,7 @@ type MainForm() =
         grid.Rows.Clear()
         for c in rows do
             grid.Rows.Add(c.Id.ToString(), c.Name, c.Phone, c.Email) |> ignore
+        emptyState.Visible <- rows.IsEmpty
         if rows.IsEmpty then setStatus "No contacts to display."
 
     let doSearch (filter: ContactStore -> Contact list) =
@@ -74,40 +91,67 @@ type MainForm() =
         refreshGrid()
         setStatus $"Showing all {grid.Rows.Count} contact(s)."
 
-    // ---- Feature handlers ---------------------------------------------------
-    let addContact () =
-        match ContactOperations.tryAddContact store nameBox.Text phoneBox.Text emailBox.Text with
-        | Error e ->
-            MessageBox.Show(describeError e, "Add Contact", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
-        | Ok (newStore, _) ->
-            store <- newStore
-            ContactRepository.save store None
-            clearFields()
-            refreshGrid()
-            setStatus "Contact added."
+    // ---- Feature handlers (members: may reference each other) ---------------
+    member private x.ExitEditMode() =
+        editMode <- EditMode.endEdit ()
+        addButton.Text <- "Add"
+        cancelButton.Visible <- false
 
-    let editContact () =
+    member private x.EnterEditMode(id: ContactId, existing: Contact) =
+        editMode <- EditMode.beginEdit id
+        nameBox.Text <- existing.Name
+        phoneBox.Text <- existing.Phone
+        emailBox.Text <- existing.Email
+        addButton.Text <- "Save"
+        cancelButton.Visible <- true
+        setStatus $"Editing: {existing.Name}"
+
+    member private x.CancelEdit() =
+        match EditMode.targetId editMode with
+        | Some id ->
+            match ContactOperations.tryFindContact store id with
+            | Some c ->
+                nameBox.Text <- c.Name
+                phoneBox.Text <- c.Phone
+                emailBox.Text <- c.Email
+            | None -> clearFields ()
+        | None -> clearFields ()
+        x.ExitEditMode()
+        setStatus "Edit cancelled."
+
+    member private x.SaveContact() =
+        match EditMode.targetId editMode with
+        | Some id when EditMode.isEditing editMode ->
+            match ContactOperations.tryUpdateContact store id nameBox.Text phoneBox.Text emailBox.Text with
+            | Error e ->
+                MessageBox.Show(describeError e, "Save Contact", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
+            | Ok (newStore, _) ->
+                store <- newStore
+                ContactRepository.save store None
+                refreshGrid()
+                x.ExitEditMode()
+                setStatus "Contact updated."
+        | _ ->
+            match ContactOperations.tryAddContact store nameBox.Text phoneBox.Text emailBox.Text with
+            | Error e ->
+                MessageBox.Show(describeError e, "Add Contact", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
+            | Ok (newStore, _) ->
+                store <- newStore
+                ContactRepository.save store None
+                clearFields()
+                refreshGrid()
+                setStatus "Contact added."
+
+    member private x.EditContact() =
         match selectedContactId () with
         | None ->
             MessageBox.Show("Please select a contact to edit.", "Edit", MessageBoxButtons.OK, MessageBoxIcon.Information) |> ignore
         | Some id ->
             match ContactOperations.tryFindContact store id with
             | None -> setStatus "Contact not found."
-            | Some existing ->
-                nameBox.Text <- existing.Name
-                phoneBox.Text <- existing.Phone
-                emailBox.Text <- existing.Email
-                match ContactOperations.tryUpdateContact store id nameBox.Text phoneBox.Text emailBox.Text with
-                | Error e ->
-                    MessageBox.Show(describeError e, "Edit Contact", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
-                | Ok (newStore, _) ->
-                    store <- newStore
-                    ContactRepository.save store None
-                    refreshGrid()
-                    setStatus "Contact updated."
-                    MessageBox.Show("Contact updated.", "Edit", MessageBoxButtons.OK, MessageBoxIcon.Information) |> ignore
+            | Some existing -> x.EnterEditMode(id, existing)
 
-    let deleteContact () =
+    member private x.DeleteContact() =
         match selectedContactId () with
         | None ->
             MessageBox.Show("Please select a contact to delete.", "Delete", MessageBoxButtons.OK, MessageBoxIcon.Information) |> ignore
@@ -116,36 +160,46 @@ type MainForm() =
                 MessageBox.Show("Delete the selected contact?", "Confirm Delete",
                                 MessageBoxButtons.YesNo, MessageBoxIcon.Question)
             if answer = DialogResult.Yes then
-                match ContactOperations.tryDeleteContact store id with
-                | Error e ->
-                    MessageBox.Show(describeError e, "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
-                | Ok newStore ->
-                    store <- newStore
-                    ContactRepository.save store None
-                    clearFields()
-                    refreshGrid()
-                    setStatus "Contact deleted."
-
-    // ---- Buttons ------------------------------------------------------------
-    let mkButton (text: string) (onClick: obj -> EventArgs -> unit) =
-        let b = Button(Text = text, AutoSize = true, Padding = Padding(8, 4, 8, 4))
-        b.Click.AddHandler(EventHandler(fun s e -> onClick s e))
-        b
-
-    let addButton = mkButton "Add" (fun _ _ -> addContact ())
-    let searchNameButton = mkButton "Search by Name" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByName s searchBox.Text))
-    let searchPhoneButton = mkButton "Search by Phone" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByPhone s searchBox.Text))
-    let showAllButton = mkButton "Show All" (fun _ _ -> showAll ())
-    let editButton = mkButton "Edit" (fun _ _ -> editContact ())
-    let deleteButton = mkButton "Delete" (fun _ _ -> deleteContact ())
-    let clearButton = mkButton "Clear Fields" (fun _ _ -> clearFields ())
+                match ContactOperations.tryFindContact store id with
+                | None -> setStatus "Contact not found."
+                | Some contact ->
+                    match ContactOperations.tryDeleteContact store id with
+                    | Error e ->
+                        MessageBox.Show(describeError e, "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
+                    | Ok newStore ->
+                        store <- newStore
+                        ContactRepository.save store None
+                        AuditLog.logDelete contact None
+                        if EditMode.targetId editMode = Some id then x.ExitEditMode ()
+                        clearFields()
+                        refreshGrid()
+                        setStatus "Contact deleted."
 
     // ---- Layout (runs once, called by Program before Application.Run) -------
     member x.Initialize() =
         x.Text <- "Contact Manager"
         x.Width <- 900
         x.Height <- 560
+        x.MinimumSize <- Drawing.Size(700, 420)
         x.StartPosition <- FormStartPosition.CenterScreen
+        x.KeyPreview <- true
+
+        let mkButton (text: string) (onClick: obj -> EventArgs -> unit) =
+            let b = Button(Text = text, AutoSize = true, Padding = Padding(8, 4, 8, 4))
+            b.Click.AddHandler(EventHandler(fun s e -> onClick s e))
+            b
+
+        addButton.Text <- "Add"
+        addButton.Click.AddHandler(EventHandler(fun _ _ -> x.SaveContact()))
+        cancelButton.Click.AddHandler(EventHandler(fun _ _ -> x.CancelEdit()))
+
+        let searchNameButton = mkButton "Search by Name" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByName s searchBox.Text))
+        let searchPhoneButton = mkButton "Search by Phone" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByPhone s searchBox.Text))
+        let searchAllButton = mkButton "Search All" (fun _ _ -> doSearch (fun s -> ContactOperations.searchAll s searchBox.Text))
+        let showAllButton = mkButton "Show All" (fun _ _ -> showAll ())
+        let editButton = mkButton "Edit" (fun _ _ -> x.EditContact ())
+        let deleteButton = mkButton "Delete" (fun _ _ -> x.DeleteContact ())
+        let clearButton = mkButton "Clear Fields" (fun _ _ -> clearFields ())
 
         let top = FlowLayoutPanel(Dock = DockStyle.Top, Height = 100, Padding = Padding(8), WrapContents = false)
         top.Controls.Add(Label(Text = "Name:", AutoSize = true, Padding = Padding(0, 8, 0, 0)))
@@ -157,10 +211,12 @@ type MainForm() =
 
         let bottom = FlowLayoutPanel(Dock = DockStyle.Bottom, Height = 90, Padding = Padding(8), WrapContents = true)
         bottom.Controls.Add(addButton)
+        bottom.Controls.Add(cancelButton)
         bottom.Controls.Add(Label(Text = "|", AutoSize = true))
         bottom.Controls.Add(searchBox)
         bottom.Controls.Add(searchNameButton)
         bottom.Controls.Add(searchPhoneButton)
+        bottom.Controls.Add(searchAllButton)
         bottom.Controls.Add(showAllButton)
         bottom.Controls.Add(Label(Text = "|", AutoSize = true))
         bottom.Controls.Add(editButton)
@@ -170,7 +226,11 @@ type MainForm() =
         let statusBar = Panel(Dock = DockStyle.Bottom, Height = 26)
         statusBar.Controls.Add(statusLabel)
 
-        x.Controls.Add(grid)
+        // gridPanel hosts the grid with the empty-state label overlaid on top.
+        gridPanel.Controls.Add(grid)
+        gridPanel.Controls.Add(emptyState)
+
+        x.Controls.Add(gridPanel)
         x.Controls.Add(bottom)
         x.Controls.Add(top)
         x.Controls.Add(statusBar)
@@ -180,6 +240,28 @@ type MainForm() =
         grid.Columns.Add("Phone", "Phone") |> ignore
         grid.Columns.Add("Email", "Email") |> ignore
         grid.Columns.Item("Id").Visible <- false
+
+        // ---- Keyboard shortcuts (Member 7) ----------------------------------
+        // Enter in an input box saves/adds; Enter in search box searches by name.
+        let wireEnter (box': TextBox) (action: unit -> unit) =
+            box'.KeyDown.AddHandler(KeyEventHandler(fun _ e ->
+                if e.KeyCode = Keys.Enter then action ()))
+        wireEnter nameBox (fun () -> x.SaveContact ())
+        wireEnter phoneBox (fun () -> x.SaveContact ())
+        wireEnter emailBox (fun () -> x.SaveContact ())
+        wireEnter searchBox (fun () -> doSearch (fun s -> ContactOperations.searchByName s searchBox.Text))
+
+        // F5 = Show All (form-level, KeyPreview enabled).
+        x.KeyDown.AddHandler(KeyEventHandler(fun _ e ->
+            if e.KeyCode = Keys.F5 then showAll ()))
+
+        // Delete key deletes the selected contact (only when the grid has focus
+        // so it does not interfere with text editing).
+        grid.KeyDown.AddHandler(KeyEventHandler(fun _ e ->
+            if e.KeyCode = Keys.Delete then x.DeleteContact ()))
+
+        // Double-click a row loads it into the fields (enters edit mode).
+        grid.CellDoubleClick.AddHandler(DataGridViewCellEventHandler(fun _ _ -> x.EditContact ()))
 
         refreshGrid()
         setStatus $"Loaded {ContactOperations.allContacts store |> List.length} contact(s)."

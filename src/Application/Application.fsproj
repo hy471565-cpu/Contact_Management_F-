@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <Compile Include="ContactOperations.fs" />
+    <Compile Include="EditLogic.fs" />
   </ItemGroup>
 
 </Project>

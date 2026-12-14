@@ -21,6 +21,11 @@
   <ItemGroup>
     <Compile Include="ContactOperationsTests.fs" />
     <Compile Include="RepositoryTests.fs" />
+    <Compile Include="Member2Tests.fs" />
+    <Compile Include="Member3Tests.fs" />
+    <Compile Include="Member4Tests.fs" />
+    <Compile Include="Member5Tests.fs" />
+    <Compile Include="Member6Tests.fs" />
   </ItemGroup>
 
 </Project>

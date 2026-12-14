@@ -43,7 +43,7 @@ The main window opens. Contacts are saved automatically to
 dotnet test ContactManager.slnx
 ```
 
-Expected: `Passed! - Failed: 0, Passed: 17`.
+Expected: `Passed! - Failed: 0` — the suite has 40 tests (17 core + member-task tests).
 
 > **Smart App Control note:** Windows 11 machines with Smart App Control = On
 > may block freshly built unsigned DLLs (`0x800711C7`). This is an OS security
@@ -55,11 +55,12 @@ Expected: `Passed! - Failed: 0, Passed: 17`.
 
 ```
 ContactManager.slnx     solution (SDK-style .slnx)
-src/Domain/             Contact.fs — record + validation
-src/Application/        ContactOperations.fs — pure Map operations
-src/Infrastructure/     ContactRepository.fs — JSON persistence
+src/Domain/             Contact.fs, PhoneNumber.fs — records + validation
+src/Application/        ContactOperations.fs, EditLogic.fs — pure Map ops
+src/Infrastructure/     ContactRepository.fs, AuditLog.fs — JSON persistence
 src/App/                MainForm.fs, Program.fs — WinForms UI
-tests/                  xUnit tests
+tests/                  xUnit tests (core + Member2-6)
+scripts/                verify.fsx — F# Interactive smoke test
 docs/                   architecture, team tasks, prompts
 ```
 

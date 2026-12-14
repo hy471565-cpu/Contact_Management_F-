@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="Contact.fs" />
+    <Compile Include="PhoneNumber.fs" />
   </ItemGroup>
 
 </Project>
