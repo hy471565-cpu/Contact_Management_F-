@@ -37,24 +37,24 @@ module Member4Tests =
     [<Fact>]
     let ``searchByPhonePartial matches digit substrings`` () =
         let add name phone email store =
-            match ContactOperations.tryAddContact store name phone email with
+            match AddContact.tryAddContact store name phone email with
             | Ok (s, _) -> s
             | Error e -> failwithf "%A" e
         let store =
             ContactOperations.emptyStore
             |> add "Alice" "+1 (555) 123-4567" "a@x.com"
             |> add "Bob" "+1 (555) 999-0000" "b@x.com"
-        Assert.Equal(1, ContactOperations.searchByPhonePartial store "555123" |> List.length)
-        Assert.Equal(2, ContactOperations.searchByPhonePartial store "555" |> List.length)
+        Assert.Equal(1, SearchByPhone.searchByPhonePartial store "555123" |> List.length)
+        Assert.Equal(2, SearchByPhone.searchByPhonePartial store "555" |> List.length)
         // too-short query returns nothing
-        Assert.Empty(ContactOperations.searchByPhonePartial store "55")
+        Assert.Empty(SearchByPhone.searchByPhonePartial store "55")
 
     [<Fact>]
     let ``searchByPhone still requires exact digits`` () =
         let add name phone email store =
-            match ContactOperations.tryAddContact store name phone email with
+            match AddContact.tryAddContact store name phone email with
             | Ok (s, _) -> s
             | Error e -> failwithf "%A" e
         let store = add "Alice" "+1 (555) 123-4567" "a@x.com" ContactOperations.emptyStore
-        Assert.Equal(1, ContactOperations.searchByPhone store "15551234567" |> List.length)
-        Assert.Empty(ContactOperations.searchByPhone store "555123")
+        Assert.Equal(1, SearchByPhone.searchByPhone store "15551234567" |> List.length)
+        Assert.Empty(SearchByPhone.searchByPhone store "555123")

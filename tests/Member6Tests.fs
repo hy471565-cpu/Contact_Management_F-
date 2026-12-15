@@ -10,7 +10,7 @@ open ContactManager.Infrastructure
 module Member6Tests =
 
     let private add name phone email store =
-        match ContactOperations.tryAddContact store name phone email with
+        match AddContact.tryAddContact store name phone email with
         | Ok (s, _) -> s
         | Error e -> failwithf "%A" e
 
@@ -24,7 +24,7 @@ module Member6Tests =
         let ids = ContactOperations.allContacts store |> List.map (fun c -> c.Id)
         let missingId = Guid.NewGuid()
         let newStore, deleted, missing =
-            ContactOperations.tryDeleteContacts store (ids.[0] :: ids.[1] :: [missingId])
+            DeleteContact.tryDeleteContacts store (ids.[0] :: ids.[1] :: [missingId])
         Assert.Equal(1, Map.count newStore)
         Assert.Equal<Guid list>(List.sort [ids.[0]; ids.[1]], List.sort deleted)
         Assert.Equal<Guid list>([missingId], missing)

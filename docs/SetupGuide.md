@@ -56,7 +56,10 @@ Expected: `Passed! - Failed: 0` — the suite has 40 tests (17 core + member-tas
 ```
 ContactManager.slnx     solution (SDK-style .slnx)
 src/Domain/             Contact.fs, PhoneNumber.fs — records + validation
-src/Application/        ContactOperations.fs, EditLogic.fs — pure Map ops
+src/Application/        one file per feature: ContactOperations.fs (shared
+                        kernel), AddContact/ShowAllContacts/SearchByName/
+                        SearchByPhone/SearchAll/EditContact/DeleteContact.fs,
+                        EditLogic.fs — pure Map ops
 src/Infrastructure/     ContactRepository.fs, AuditLog.fs — JSON persistence
 src/App/                MainForm.fs, Program.fs — WinForms UI
 tests/                  xUnit tests (core + Member2-6)

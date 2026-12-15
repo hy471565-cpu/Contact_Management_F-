@@ -8,12 +8,12 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
 
 | Requirement | Implementation |
 |---|---|
-| A. Add contacts (name, phone, email) | `ContactOperations.tryAddContact` + **Add** button; strict validation (name 2–100 chars, phone 7–15 digits/no letters, email format), normalized email storage, duplicate detection |
-| B. Search by name (partial, case-insensitive) | `ContactOperations.searchByName` + `searchByNameRanked` (match scoring) + **Search by Name** |
-| B. Search by phone (exact) | `ContactOperations.searchByPhone` + **Search by Phone**; `searchByPhonePartial` for digit-substring matching |
-| B+. Search all fields | `ContactOperations.searchAll` (name OR phone digits OR email) + **Search All** button |
-| C. Edit contact details | `ContactOperations.tryUpdateContact` + dedicated edit mode (**Edit** → **Save**/**Cancel**) |
-| D. Delete contacts | `ContactOperations.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog + JSON-lines audit log |
+| A. Add contacts (name, phone, email) | `AddContact.tryAddContact` + **Add** button; strict validation (name 2–100 chars, phone 7–15 digits/no letters, email format), normalized email storage, duplicate detection |
+| B. Search by name (partial, case-insensitive) | `SearchByName.searchByName` + `searchByNameRanked` (match scoring) + **Search by Name** |
+| B. Search by phone (partial digits) | `SearchByPhone.searchByPhone` (exact) + `searchByPhonePartial` (digit-substring, used by **Search by Phone**) |
+| B+. Search all fields | `SearchAll.searchAll` (name OR phone digits OR email) + **Search All** button |
+| C. Edit contact details | `EditContact.tryUpdateContact` + dedicated edit mode (**Edit** → **Save**/**Cancel**) |
+| D. Delete contacts | `DeleteContact.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog + JSON-lines audit log |
 | Map/Record storage | `Contact` F# record stored in an immutable `Map<ContactId, Contact>` |
 | FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates, `EditMode` state machine |
 | Windows Forms UI | `src/App/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
@@ -22,9 +22,12 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
 ## Requirements-to-code mapping
 
 - **Domain** (`src/Domain/Contact.fs`): `Contact` record, `ContactId`, `ContactValidation`.
-- **Application** (`src/Application/ContactOperations.fs`): `ContactStore = Map<ContactId, Contact>`,
-  `ContactError`, `tryAddContact`, `searchByName`, `searchByPhone`, `tryUpdateContact`,
-  `tryDeleteContact`, `tryFindContact`, `allContacts` — all pure.
+- **Application** (`src/Application/`): one file per feature —
+  `ContactOperations.fs` (shared kernel: `ContactStore = Map<ContactId, Contact>`,
+  `ContactError`, `validateFields`, `isDuplicateContact`, `tryFindContact`,
+  `allContacts`), `AddContact.fs`, `ShowAllContacts.fs`, `SearchByName.fs`,
+  `SearchByPhone.fs`, `SearchAll.fs`, `EditContact.fs`, `DeleteContact.fs`,
+  `EditLogic.fs` (edit-mode state machine). All pure.
 - **Infrastructure** (`src/Infrastructure/ContactRepository.fs`): `load`/`save` JSON persistence.
 - **Presentation** (`src/App/`): `MainForm.fs` (UI), `Program.fs` (entry point).
 - **Tests** (`tests/`): xUnit tests for every operation and persistence.

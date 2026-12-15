@@ -7,7 +7,7 @@ open ContactManager.Application
 module Member5Tests =
 
     let private add name phone email store =
-        match ContactOperations.tryAddContact store name phone email with
+        match AddContact.tryAddContact store name phone email with
         | Ok (s, _) -> s
         | Error e -> failwithf "%A" e
 
@@ -36,7 +36,7 @@ module Member5Tests =
             ContactOperations.emptyStore
             |> add "Alice" "+1 555 123 4567" "a@x.com"
         let id = (ContactOperations.allContacts store).Head.Id
-        match ContactOperations.tryUpdateContact store id "Alice Cooper" "+1 555 777 8888" "c@x.com" with
+        match EditContact.tryUpdateContact store id "Alice Cooper" "+1 555 777 8888" "c@x.com" with
         | Error e -> failwithf "%A" e
         | Ok (store2, updated) ->
             Assert.Equal(1, Map.count store2) // updated, not duplicated

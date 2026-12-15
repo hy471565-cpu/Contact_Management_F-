@@ -13,7 +13,7 @@ module RepositoryTests =
         Path.Combine(Path.GetTempPath(), $"contacts-test-{Guid.NewGuid()}.json")
 
     let private add name phone email (store: ContactStore) =
-        match ContactOperations.tryAddContact store name phone email with
+        match AddContact.tryAddContact store name phone email with
         | Ok (s, _) -> s
         | Error e -> failwithf "%A" e
 

@@ -12,6 +12,13 @@
   <ItemGroup>
     <Compile Include="ContactOperations.fs" />
     <Compile Include="EditLogic.fs" />
+    <Compile Include="AddContact.fs" />
+    <Compile Include="ShowAllContacts.fs" />
+    <Compile Include="SearchByName.fs" />
+    <Compile Include="SearchByPhone.fs" />
+    <Compile Include="SearchAll.fs" />
+    <Compile Include="EditContact.fs" />
+    <Compile Include="DeleteContact.fs" />
   </ItemGroup>
 
 </Project>

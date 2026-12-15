@@ -14,7 +14,7 @@ type MainForm() =
 
     // ---- State -------------------------------------------------------------
     let mutable store = ContactRepository.load None
-    let mutable currentFilter : (ContactStore -> Contact list) = fun s -> ContactOperations.allContacts s
+    let mutable currentFilter : (ContactStore -> Contact list) = fun s -> ShowAllContacts.showAllContacts s
     let mutable editMode = EditMode.Browsing
 
     // ---- Controls ----------------------------------------------------------
@@ -87,7 +87,7 @@ type MainForm() =
         setStatus $"Found {grid.Rows.Count} contact(s)."
 
     let showAll () =
-        currentFilter <- fun s -> ContactOperations.allContacts s
+        currentFilter <- fun s -> ShowAllContacts.showAllContacts s
         refreshGrid()
         setStatus $"Showing all {grid.Rows.Count} contact(s)."
 
@@ -122,7 +122,7 @@ type MainForm() =
     member private x.SaveContact() =
         match EditMode.targetId editMode with
         | Some id when EditMode.isEditing editMode ->
-            match ContactOperations.tryUpdateContact store id nameBox.Text phoneBox.Text emailBox.Text with
+            match EditContact.tryUpdateContact store id nameBox.Text phoneBox.Text emailBox.Text with
             | Error e ->
                 MessageBox.Show(describeError e, "Save Contact", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
             | Ok (newStore, _) ->
@@ -131,11 +131,11 @@ type MainForm() =
                 x.ExitEditMode()
                 // Reset the filter so an edited contact is not hidden if its
                 // fields no longer match the previous search.
-                currentFilter <- fun s -> ContactOperations.allContacts s
+                currentFilter <- fun s -> ShowAllContacts.showAllContacts s
                 refreshGrid()
                 setStatus "Contact updated."
         | _ ->
-            match ContactOperations.tryAddContact store nameBox.Text phoneBox.Text emailBox.Text with
+            match AddContact.tryAddContact store nameBox.Text phoneBox.Text emailBox.Text with
             | Error e ->
                 MessageBox.Show(describeError e, "Add Contact", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
             | Ok (newStore, _) ->
@@ -143,7 +143,7 @@ type MainForm() =
                 ContactRepository.save store None
                 clearFields()
                 // Reset the filter so the newly added contact is always visible.
-                currentFilter <- fun s -> ContactOperations.allContacts s
+                currentFilter <- fun s -> ShowAllContacts.showAllContacts s
                 refreshGrid()
                 setStatus "Contact added."
 
@@ -168,7 +168,7 @@ type MainForm() =
                 match ContactOperations.tryFindContact store id with
                 | None -> setStatus "Contact not found."
                 | Some contact ->
-                    match ContactOperations.tryDeleteContact store id with
+                    match DeleteContact.tryDeleteContact store id with
                     | Error e ->
                         MessageBox.Show(describeError e, "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
                     | Ok newStore ->
@@ -198,9 +198,9 @@ type MainForm() =
         addButton.Click.AddHandler(EventHandler(fun _ _ -> x.SaveContact()))
         cancelButton.Click.AddHandler(EventHandler(fun _ _ -> x.CancelEdit()))
 
-        let searchNameButton = mkButton "Search by Name" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByName s searchBox.Text))
-        let searchPhoneButton = mkButton "Search by Phone" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByPhonePartial s searchBox.Text))
-        let searchAllButton = mkButton "Search All" (fun _ _ -> doSearch (fun s -> ContactOperations.searchAll s searchBox.Text))
+        let searchNameButton = mkButton "Search by Name" (fun _ _ -> doSearch (fun s -> SearchByName.searchByName s searchBox.Text))
+        let searchPhoneButton = mkButton "Search by Phone" (fun _ _ -> doSearch (fun s -> SearchByPhone.searchByPhonePartial s searchBox.Text))
+        let searchAllButton = mkButton "Search All" (fun _ _ -> doSearch (fun s -> SearchAll.searchAll s searchBox.Text))
         let showAllButton = mkButton "Show All" (fun _ _ -> showAll ())
         let editButton = mkButton "Edit" (fun _ _ -> x.EditContact ())
         let deleteButton = mkButton "Delete" (fun _ _ -> x.DeleteContact ())
@@ -254,7 +254,7 @@ type MainForm() =
         wireEnter nameBox (fun () -> x.SaveContact ())
         wireEnter phoneBox (fun () -> x.SaveContact ())
         wireEnter emailBox (fun () -> x.SaveContact ())
-        wireEnter searchBox (fun () -> doSearch (fun s -> ContactOperations.searchByName s searchBox.Text))
+        wireEnter searchBox (fun () -> doSearch (fun s -> SearchByName.searchByName s searchBox.Text))
 
         // F5 = Show All (form-level, KeyPreview enabled).
         x.KeyDown.AddHandler(KeyEventHandler(fun _ e ->
@@ -269,4 +269,4 @@ type MainForm() =
         grid.CellDoubleClick.AddHandler(DataGridViewCellEventHandler(fun _ _ -> x.EditContact ()))
 
         refreshGrid()
-        setStatus $"Loaded {ContactOperations.allContacts store |> List.length} contact(s)."
+        setStatus $"Loaded {ShowAllContacts.showAllContacts store |> List.length} contact(s)."
