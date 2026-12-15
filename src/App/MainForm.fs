@@ -128,8 +128,11 @@ type MainForm() =
             | Ok (newStore, _) ->
                 store <- newStore
                 ContactRepository.save store None
-                refreshGrid()
                 x.ExitEditMode()
+                // Reset the filter so an edited contact is not hidden if its
+                // fields no longer match the previous search.
+                currentFilter <- fun s -> ContactOperations.allContacts s
+                refreshGrid()
                 setStatus "Contact updated."
         | _ ->
             match ContactOperations.tryAddContact store nameBox.Text phoneBox.Text emailBox.Text with
@@ -139,6 +142,8 @@ type MainForm() =
                 store <- newStore
                 ContactRepository.save store None
                 clearFields()
+                // Reset the filter so the newly added contact is always visible.
+                currentFilter <- fun s -> ContactOperations.allContacts s
                 refreshGrid()
                 setStatus "Contact added."
 
@@ -194,7 +199,7 @@ type MainForm() =
         cancelButton.Click.AddHandler(EventHandler(fun _ _ -> x.CancelEdit()))
 
         let searchNameButton = mkButton "Search by Name" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByName s searchBox.Text))
-        let searchPhoneButton = mkButton "Search by Phone" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByPhone s searchBox.Text))
+        let searchPhoneButton = mkButton "Search by Phone" (fun _ _ -> doSearch (fun s -> ContactOperations.searchByPhonePartial s searchBox.Text))
         let searchAllButton = mkButton "Search All" (fun _ _ -> doSearch (fun s -> ContactOperations.searchAll s searchBox.Text))
         let showAllButton = mkButton "Show All" (fun _ _ -> showAll ())
         let editButton = mkButton "Edit" (fun _ _ -> x.EditContact ())

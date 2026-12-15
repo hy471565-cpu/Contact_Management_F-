@@ -26,14 +26,13 @@ open System.Threading
 open System.Windows.Forms
 open ContactManager.App
 
-// WinForms requires an STA thread; run the message loop there.
-let form = MainForm()
-form.Initialize()
-
+// WinForms requires an STA thread; create and run the form entirely on it.
 let uiThread =
     Thread(ThreadStart(fun () ->
         Application.EnableVisualStyles()
         Application.SetCompatibleTextRenderingDefault(false)
+        let form = MainForm()
+        form.Initialize()
         Application.Run(form)))
 uiThread.SetApartmentState(ApartmentState.STA)
 uiThread.IsBackground <- false
