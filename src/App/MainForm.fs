@@ -180,6 +180,47 @@ type MainForm() =
                         refreshGrid()
                         setStatus "Contact deleted."
 
+    member private x.ExportCsv() =
+        let dlg = SaveFileDialog(
+            Filter = "CSV files (*.csv)|*.csv",
+            FileName = "contacts.csv",
+            AddExtension = true,
+            DefaultExt = "csv",
+            Title = "Export contacts to CSV")
+        if dlg.ShowDialog() = DialogResult.OK then
+            match ExportContacts.exportStore store dlg.FileName with
+            | Ok () -> setStatus $"Exported contacts to {dlg.FileName}"
+            | Error msg ->
+                MessageBox.Show(msg, "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
+
+    member private x.ImportCsv() =
+        let dlg = OpenFileDialog(
+            Filter = "CSV files (*.csv)|*.csv",
+            CheckFileExists = true,
+            Title = "Import contacts from CSV")
+        if dlg.ShowDialog() = DialogResult.OK then
+            match ImportContacts.tryImportFile store dlg.FileName with
+            | Error msg ->
+                MessageBox.Show(msg, "Import CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
+            | Ok result ->
+                if result.Imported > 0 then
+                    store <- result.Store
+                    ContactRepository.save store None
+                    // Reset the filter so imported contacts are always visible.
+                    currentFilter <- fun s -> ShowAllContacts.showAllContacts s
+                    refreshGrid()
+                let reasons =
+                    result.Rejections
+                    |> List.truncate 10
+                    |> List.map (fun r -> $"Line {r.Line}: {r.Reason}")
+                    |> String.concat "\n"
+                let summary =
+                    $"Imported {result.Imported} contact(s); rejected {result.Rejected}."
+                let body = if String.IsNullOrWhiteSpace reasons then summary else summary + "\n\n" + reasons
+                MessageBox.Show(body, "Import CSV", MessageBoxButtons.OK,
+                                if result.Rejected > 0 then MessageBoxIcon.Warning else MessageBoxIcon.Information) |> ignore
+                setStatus summary
+
     // ---- Layout (runs once, called by Program before Application.Run) -------
     member x.Initialize() =
         x.Text <- "Contact Manager"
@@ -205,6 +246,8 @@ type MainForm() =
         let editButton = mkButton "Edit" (fun _ _ -> x.EditContact ())
         let deleteButton = mkButton "Delete" (fun _ _ -> x.DeleteContact ())
         let clearButton = mkButton "Clear Fields" (fun _ _ -> clearFields ())
+        let exportButton = mkButton "Export CSV" (fun _ _ -> x.ExportCsv ())
+        let importButton = mkButton "Import CSV" (fun _ _ -> x.ImportCsv ())
 
         let top = FlowLayoutPanel(Dock = DockStyle.Top, Height = 100, Padding = Padding(8), WrapContents = false)
         top.Controls.Add(Label(Text = "Name:", AutoSize = true, Padding = Padding(0, 8, 0, 0)))
@@ -227,6 +270,9 @@ type MainForm() =
         bottom.Controls.Add(editButton)
         bottom.Controls.Add(deleteButton)
         bottom.Controls.Add(clearButton)
+        bottom.Controls.Add(Label(Text = "|", AutoSize = true))
+        bottom.Controls.Add(exportButton)
+        bottom.Controls.Add(importButton)
 
         let statusBar = Panel(Dock = DockStyle.Bottom, Height = 26)
         statusBar.Controls.Add(statusLabel)

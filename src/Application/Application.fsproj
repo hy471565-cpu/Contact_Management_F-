@@ -19,6 +19,8 @@
     <Compile Include="SearchAll.fs" />
     <Compile Include="EditContact.fs" />
     <Compile Include="DeleteContact.fs" />
+    <Compile Include="ExportContacts.fs" />
+    <Compile Include="ImportContacts.fs" />
   </ItemGroup>
 
 </Project>

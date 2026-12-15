@@ -24,6 +24,8 @@
 #load "../src/Application/SearchAll.fs"
 #load "../src/Application/EditContact.fs"
 #load "../src/Application/DeleteContact.fs"
+#load "../src/Application/ExportContacts.fs"
+#load "../src/Application/ImportContacts.fs"
 #load "../src/Infrastructure/ContactRepository.fs"
 #load "../src/Infrastructure/AuditLog.fs"
 #load "../src/App/MainForm.fs"

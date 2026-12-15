@@ -14,6 +14,8 @@
 #load "../src/Application/SearchAll.fs"
 #load "../src/Application/EditContact.fs"
 #load "../src/Application/DeleteContact.fs"
+#load "../src/Application/ExportContacts.fs"
+#load "../src/Application/ImportContacts.fs"
 #load "../src/Infrastructure/ContactRepository.fs"
 #load "../src/Infrastructure/AuditLog.fs"
 
@@ -110,6 +112,14 @@ try
 finally
     if File.Exists tmp then File.Delete tmp |> ignore
     if File.Exists auditTmp then File.Delete auditTmp |> ignore
+
+// ---------- CSV export/import (bonus) ----------
+let csvText = ExportContacts.toCsv (ContactOperations.allContacts s5)
+check "csv header" (csvText.StartsWith "Name,Phone,Email")
+check "csv rows" ((csvText.Split("\r\n").Length) = 3)
+let imp = ImportContacts.importCsv ContactOperations.emptyStore "Name,Phone,Email\nZed,+1 555 000 1111,zed@x.com\nBad,,x\n"
+check "import count" (imp.Imported = 1 && imp.Rejected = 1)
+check "import store" (ContactOperations.allContacts imp.Store |> List.length = 1)
 
 printfn "---"
 if failures = 0 then printfn "ALL CHECKS PASSED" else printfn "%d FAILURES" failures

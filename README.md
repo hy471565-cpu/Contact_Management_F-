@@ -18,6 +18,7 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
 | FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates, `EditMode` state machine |
 | Windows Forms UI | `src/App/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
 | Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) + `AuditLog` (`audit.log`) |
+| Bonus: CSV export/import | `ExportContacts.toCsv`/`exportStore` (**Export CSV** + SaveFileDialog) and `ImportContacts.parseCsv`/`importCsv`/`tryImportFile` (**Import CSV** + OpenFileDialog) with validation, duplicate rejection and import summary |
 
 ## Requirements-to-code mapping
 
@@ -27,7 +28,8 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
   `ContactError`, `validateFields`, `isDuplicateContact`, `tryFindContact`,
   `allContacts`), `AddContact.fs`, `ShowAllContacts.fs`, `SearchByName.fs`,
   `SearchByPhone.fs`, `SearchAll.fs`, `EditContact.fs`, `DeleteContact.fs`,
-  `EditLogic.fs` (edit-mode state machine). All pure.
+  `ExportContacts.fs`, `ImportContacts.fs`, `EditLogic.fs` (edit-mode state
+  machine). All pure.
 - **Infrastructure** (`src/Infrastructure/ContactRepository.fs`): `load`/`save` JSON persistence.
 - **Presentation** (`src/App/`): `MainForm.fs` (UI), `Program.fs` (entry point).
 - **Tests** (`tests/`): xUnit tests for every operation and persistence.

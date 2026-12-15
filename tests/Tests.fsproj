@@ -26,6 +26,7 @@
     <Compile Include="Member4Tests.fs" />
     <Compile Include="Member5Tests.fs" />
     <Compile Include="Member6Tests.fs" />
+    <Compile Include="CsvTests.fs" />
   </ItemGroup>
 
 </Project>
