@@ -46,6 +46,15 @@ dotnet build ContactManager.slnx
 dotnet run --project src/App/App.fsproj
 ```
 
+On machines where Smart App Control / WDAC blocks the unsigned built
+dependencies (`Domain.dll`, `Application.dll`, `Infrastructure.dll`),
+launch the same application from source instead — F# Interactive
+compiles in memory, so no unsigned file images are loaded:
+
+```bash
+dotnet fsi scripts/run-app.fsx   # opens the full Contact Manager UI
+```
+
 Contacts persist between runs in `%LocalAppData%\ContactManager\contacts.json`.
 
 ## Test
@@ -65,11 +74,16 @@ Smoke-test alternative that does not require building the solution
 dotnet fsi scripts/verify.fsx   # 30 checks; exits non-zero on failure
 ```
 
-> Note: on machines with **Smart App Control** enabled (Windows 11), freshly
-> built unsigned assemblies may be blocked from loading by the OS. If `dotnet
-> test` reports `An Application Control policy has blocked this file`, this is
-> an OS-level security policy, not a code issue — run the tests on a machine
-> without that policy or ask your instructor.
+> Note: on machines with **Smart App Control** enabled, freshly built
+> unsigned assemblies (`App.dll` and project DLLs) can be blocked from
+> loading by the OS — `dotnet run` and `dotnet test` may then fail with
+> `An Application Control policy has blocked this file`
+> (`0x800711C7`, CodeIntegrity events 3033/3077). This is an OS-level
+> security policy, not a code issue. Fully supported workarounds:
+> `dotnet fsi scripts/run-app.fsx` (GUI) and
+> `dotnet fsi scripts/verify.fsx` (30 logic checks). The permanent fix for
+> distributed binaries is Authenticode signing with a publicly trusted
+> code-signing certificate (e.g. Azure Trusted Signing).
 
 ## Architecture
 
