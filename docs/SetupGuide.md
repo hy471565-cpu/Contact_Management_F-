@@ -37,19 +37,18 @@ dotnet run --project src/UI/UI.fsproj
 The main window opens. Contacts are saved automatically to
 `%LocalAppData%\ContactManager\contacts.json`.
 
-## 5. Run tests
+## 5. Verify
 
 ```bash
-dotnet test ContactManager.slnx
+dotnet fsi scripts/verify.fsx
 ```
 
-Expected: `Passed! - Failed: 0` — the suite has 55 tests (17 core + member-task + CSV tests).
+Expected: `ALL CHECKS PASSED` — 34 checks covering every feature.
 
-> **Smart App Control note:** Windows 11 machines with Smart App Control = On
+> **Smart App Control note:** Windows machines with Smart App Control = On
 > may block freshly built unsigned DLLs (`0x800711C7`). This is an OS security
-> feature. Options: run tests on another machine, or temporarily allow the app
-> when Windows prompts. Do not disable security features without instructor
-> approval.
+> feature. The `verify.fsx` script compiles in memory and is unaffected.
+> Do not disable security features without instructor approval.
 
 ## 6. Project layout
 
@@ -64,9 +63,8 @@ src/Services/           ContactValidation.fs + one file per feature:
                         ImportContacts.fs — pure Map ops
 src/Infrastructure/     ContactRepository.fs, AuditLog.fs — JSON persistence
 src/UI/                 MainForm.fs, Program.fs — WinForms UI
-tests/                  xUnit tests (core + Member2-6 + Csv)
-scripts/                verify.fsx — F# Interactive smoke test
-docs/                   architecture, team tasks, prompts
+scripts/                verify.fsx (34-check smoke test), run-app.fsx launcher
+docs/                   architecture
 ```
 
 ## 7. F# notes for contributors

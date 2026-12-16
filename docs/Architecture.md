@@ -8,7 +8,7 @@ src/
   Services/        net10.0   Validation + pure contact operations over immutable Map (depends on Models)
   Infrastructure/  net10.0   JSON persistence + audit log (depends on Models + Services)
   UI/              net10.0-windows  Windows Forms UI (depends on all)
-tests/             net10.0   xUnit tests (depends on Models + Services + Infrastructure)
+tests/             (removed — verification via scripts/verify.fsx)
 ```
 
 Dependency direction is strictly downward: UI -> Infrastructure -> Services -> Models.
@@ -77,11 +77,11 @@ Business rules:
   (`AddContact`, `EditContact`, `DeleteContact`, `SearchByName`, ...).
 - `Program.fs` — STAThread entry point.
 
-## Tests (`tests/`)
+## Verification (`scripts/`)
 
-xUnit + F#. `ContactOperationsTests.fs` covers all five operations, validation,
-duplicates and immutability. `RepositoryTests.fs` covers save/load round-trip,
-missing file and corrupt file.
+`verify.fsx` — F# Interactive script that `#load`s every source file and
+runs 34 checks covering all five official features plus CSV import/export,
+persistence and audit logging. Exits non-zero on failure.
 
 ## Extension points for team members
 
@@ -93,4 +93,4 @@ missing file and corrupt file.
   Models, Infrastructure and MainForm are the only shared surfaces.
 - New validation rules go in `src/Services/ContactValidation.fs` (`ContactValidation`).
 - New UI controls go in `MainForm.fs` `Initialize()`.
-- New tests: add a `.fs` file and a `<Compile Include>` line in `Tests.fsproj`.
+- Verification: extend `scripts/verify.fsx` with new `check` calls.

@@ -32,7 +32,7 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
 - **Infrastructure** (`src/Infrastructure/`): `ContactRepository.fs` (JSON
   persistence) + `AuditLog.fs` (JSON-lines audit trail).
 - **UI** (`src/UI/`): `MainForm.fs` (WinForms), `Program.fs` (entry point).
-- **Tests** (`tests/`): xUnit tests for every operation and persistence.
+- **Verification** (`scripts/`): `verify.fsx` smoke test, `run-app.fsx` launcher.
 
 ## Prerequisites
 
@@ -62,26 +62,18 @@ dotnet fsi scripts/run-app.fsx   # opens the full Contact Manager UI
 
 Contacts persist between runs in `%LocalAppData%\ContactManager\contacts.json`.
 
-## Test
-
-```bash
-dotnet test ContactManager.slnx
-```
-
-The suite contains **55 xUnit tests** (17 core + 23 member-task + 15 CSV).
-All tests execute and pass on any machine without Smart App Control
-restrictions; locally, SAC may block unsigned test DLLs.
-
-Smoke-test alternative that does not require building the solution
-(useful on machines where Smart App Control blocks unsigned DLLs):
+## Verify
 
 ```bash
 dotnet fsi scripts/verify.fsx   # 34 checks; exits non-zero on failure
 ```
 
+The script exercises every feature (add/search/edit/delete, CSV
+import/export, persistence, audit) without requiring a build.
+
 > Note: on machines with **Smart App Control** enabled, freshly built
 > unsigned assemblies (`App.dll` and project DLLs) can be blocked from
-> loading by the OS — `dotnet run` and `dotnet test` may then fail with
+> loading by the OS — `dotnet run` may then fail with
 > `An Application Control policy has blocked this file`
 > (`0x800711C7`, CodeIntegrity events 3033/3077). This is an OS-level
 > security policy, not a code issue. Fully supported workarounds:

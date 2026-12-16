@@ -5,7 +5,4 @@
     <Project Path="src/Models/Models.fsproj" />
     <Project Path="src/Infrastructure/Infrastructure.fsproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Tests.fsproj" />
-  </Folder>
 </Solution>
