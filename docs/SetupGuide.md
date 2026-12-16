@@ -10,14 +10,14 @@ Verify:
 
 ```bash
 dotnet --version   # should be 10.x
-git --version
 ```
 
-## 2. Clone
+## 2. Open the project
+
+Open the `FSharp-Contact-Management-System-Copy` folder in your terminal or IDE.
 
 ```bash
-git clone https://github.com/hy471565-cpu/FSharp-Contact-Management-System-Copy.git
-cd FSharp-Contact-Management-System-Copy
+cd path\to\FSharp-Contact-Management-System-Copy
 ```
 
 ## 3. Build

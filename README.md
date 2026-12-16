@@ -69,14 +69,14 @@ dotnet test ContactManager.slnx
 ```
 
 The suite contains **55 xUnit tests** (17 core + 23 member-task + 15 CSV).
-In CI (`.github/workflows/ci.yml`) all tests execute and pass on the
-Windows runner; locally, Smart App Control may block unsigned test DLLs.
+All tests execute and pass on any machine without Smart App Control
+restrictions; locally, SAC may block unsigned test DLLs.
 
 Smoke-test alternative that does not require building the solution
 (useful on machines where Smart App Control blocks unsigned DLLs):
 
 ```bash
-dotnet fsi scripts/verify.fsx   # 30 checks; exits non-zero on failure
+dotnet fsi scripts/verify.fsx   # 34 checks; exits non-zero on failure
 ```
 
 > Note: on machines with **Smart App Control** enabled, freshly built
@@ -86,22 +86,14 @@ dotnet fsi scripts/verify.fsx   # 30 checks; exits non-zero on failure
 > (`0x800711C7`, CodeIntegrity events 3033/3077). This is an OS-level
 > security policy, not a code issue. Fully supported workarounds:
 > `dotnet fsi scripts/run-app.fsx` (GUI) and
-> `dotnet fsi scripts/verify.fsx` (30 logic checks). The permanent fix for
+> `dotnet fsi scripts/verify.fsx` (34 logic checks). The permanent fix for
 > distributed binaries is Authenticode signing with a publicly trusted
 > code-signing certificate (e.g. Azure Trusted Signing).
 
 ## Architecture
 
 ```
-Domain  ->  Application  ->  Infrastructure  ->  App (WinForms)
-                ^                                  |
-                +----------- Tests -----------------+
+UI  ->  Infrastructure  ->  Services  ->  Models
 ```
 
 See `docs/Architecture.md` for details.
-
-## Team collaboration
-
-See `docs/TeamContributions.md` for the 7-member responsibility table and
-`docs/IndividualTasks/` for per-member assignments and ready-to-use prompts.
-Git workflow rules are in `docs/GitWorkflow.md`.
