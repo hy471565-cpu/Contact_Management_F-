@@ -1,0 +1,90 @@
+# F# Contact Management System
+
+University project (Project 8): a program to manage a list of contacts —
+adding, updating, searching and deleting contacts — built with **F#**, **.NET**,
+**Windows Forms** and functional programming techniques.
+
+## Features (official requirements + team extensions)
+
+| Requirement | Implementation |
+|---|---|
+| A. Add contacts (name, phone, email) | `AddContact.tryAddContact` + **Add** button; strict validation (name 2–100 chars, phone 7–15 digits/no letters, email format), normalized email storage, duplicate detection |
+| B. Search by name (partial, case-insensitive) | `SearchByName.searchByName` + `searchByNameRanked` (match scoring) + **Search by Name** |
+| B. Search by phone (partial digits) | `SearchByPhone.searchByPhone` (exact) + `searchByPhonePartial` (digit-substring, used by **Search by Phone**) |
+| B+. Search all fields | `SearchAll.searchAll` (name OR phone digits OR email) + **Search All** button |
+| C. Edit contact details | `EditContact.tryUpdateContact` + dedicated edit mode (**Edit** → **Save**/**Cancel**) |
+| D. Delete contacts | `DeleteContact.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog |
+| Map/Record storage | `Contact` F# record stored in an immutable `Map<ContactId, Contact>` |
+| FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates, `EditMode` state machine |
+| Windows Forms UI | `src/UI/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
+| Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) |
+| Bonus: CSV export/import | `ExportContacts.toCsv`/`exportStore` (**Export CSV** + SaveFileDialog) and `ImportContacts.parseCsv`/`importCsv`/`tryImportFile` (**Import CSV** + OpenFileDialog) with validation, duplicate rejection and import summary |
+
+## Requirements-to-code mapping
+
+- **Models** (`src/Models/`): `Contact` record, `ContactId`, `PhoneNumber`,
+  `ContactStore`, `ContactError`, `EditMode` — pure data types, no dependencies.
+- **Services** (`src/Services/`): `ContactValidation.fs` + one file per
+  feature — `ContactOperations.fs` (shared kernel), `AddContact.fs`,
+  `ShowAllContacts.fs`, `SearchByName.fs`, `SearchByPhone.fs`, `SearchAll.fs`,
+  `EditContact.fs`, `DeleteContact.fs`, `ExportContacts.fs`, `ImportContacts.fs`.
+  All pure.
+- **Infrastructure** (`src/Infrastructure/`): `ContactRepository.fs` (JSON persistence).
+- **UI** (`src/UI/`): `MainForm.fs` (WinForms), `Program.fs` (entry point).
+- **Verification** (`scripts/`): `verify.fsx` smoke test, `run-app.fsx` launcher.
+
+## Prerequisites
+
+- .NET SDK 10.x (developed with 10.0.301) on **Windows** (required for WinForms).
+- Git.
+
+## Build
+
+```bash
+dotnet build ContactManager.slnx
+```
+
+## Run
+
+```bash
+dotnet run --project src/UI/UI.fsproj
+```
+
+On machines where Smart App Control / WDAC blocks the unsigned built
+dependencies (`Domain.dll`, `Application.dll`, `Infrastructure.dll`),
+launch the same application from source instead — F# Interactive
+compiles in memory, so no unsigned file images are loaded:
+
+```bash
+dotnet fsi scripts/run-app.fsx   # opens the full Contact Manager UI
+```
+
+Contacts persist between runs in `%LocalAppData%\ContactManager\contacts.json`.
+
+## Verify
+
+```bash
+dotnet fsi scripts/verify.fsx   # 33 checks; exits non-zero on failure
+```
+
+The script exercises every feature (add/search/edit/delete, CSV
+import/export, persistence) without requiring a build.
+
+> Note: on machines with **Smart App Control** enabled, freshly built
+> unsigned assemblies (`App.dll` and project DLLs) can be blocked from
+> loading by the OS — `dotnet run` may then fail with
+> `An Application Control policy has blocked this file`
+> (`0x800711C7`, CodeIntegrity events 3033/3077). This is an OS-level
+> security policy, not a code issue. Fully supported workarounds:
+> `dotnet fsi scripts/run-app.fsx` (GUI) and
+> `dotnet fsi scripts/verify.fsx` (33 logic checks). The permanent fix for
+> distributed binaries is Authenticode signing with a publicly trusted
+> code-signing certificate (e.g. Azure Trusted Signing).
+
+## Architecture
+
+```
+UI  ->  Infrastructure  ->  Services  ->  Models
+```
+
+See `docs/Architecture.md` for details.
