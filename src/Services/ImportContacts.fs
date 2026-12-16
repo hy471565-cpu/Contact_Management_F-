@@ -1,7 +1,7 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
 open System.IO
-open ContactManager.Domain
+open ContactManager.Models
 
 /// A single rejected CSV row, kept for reporting to the user.
 type ImportRejection = {

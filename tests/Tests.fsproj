@@ -13,8 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\Domain\Domain.fsproj" />
-    <ProjectReference Include="..\src\Application\Application.fsproj" />
+    <ProjectReference Include="..\src\Models\Models.fsproj" />
+    <ProjectReference Include="..\src\Services\Services.fsproj" />
     <ProjectReference Include="..\src\Infrastructure\Infrastructure.fsproj" />
   </ItemGroup>
 

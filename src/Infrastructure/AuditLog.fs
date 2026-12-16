@@ -3,7 +3,7 @@ namespace ContactManager.Infrastructure
 open System
 open System.IO
 open System.Text.Json
-open ContactManager.Domain
+open ContactManager.Models
 
 /// Append-only JSON-lines audit trail for destructive operations.
 /// One JSON object per line at %LocalAppData%\ContactManager\audit.log

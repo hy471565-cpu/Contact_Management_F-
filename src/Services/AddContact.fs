@@ -1,6 +1,6 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
 /// FEATURE A: Add a contact.
 /// Returns the new immutable store on success; the input store is unchanged.

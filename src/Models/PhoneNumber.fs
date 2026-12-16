@@ -1,4 +1,4 @@
-namespace ContactManager.Domain
+namespace ContactManager.Models
 
 /// Phone number representation: keeps the raw display form and the normalized
 /// digit sequence used for comparison and search.
@@ -9,8 +9,12 @@ type PhoneNumber = {
 
 module PhoneNumber =
 
-    /// Digits only (same rule as ContactValidation.normalizePhone).
-    let normalize (raw: string) = ContactValidation.normalizePhone raw
+    /// Digits only (same rule as ContactValidation.normalizePhone in Services).
+    let normalize (raw: string) =
+        raw
+        |> Seq.filter (fun c -> System.Char.IsDigit c)
+        |> Seq.toArray
+        |> System.String
 
     /// Valid = no letters, 7-15 digits (consistent with ContactValidation).
     let isValid (raw: string) =

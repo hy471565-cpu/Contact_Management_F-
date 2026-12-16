@@ -1,6 +1,6 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
 /// FEATURE B (name): name-based search.
 /// Partial, case-insensitive matching plus a ranked variant.

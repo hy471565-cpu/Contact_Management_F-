@@ -1,27 +1,10 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
-/// The contact collection is an immutable F# Map keyed by ContactId.
-/// Every feature operation returns a NEW map (or an error); nothing is
-/// mutated in place. This file is the shared kernel: types and helpers
-/// used by every feature module. Feature implementations live in their
-/// own files (AddContact.fs, SearchByName.fs, ...).
-type ContactStore = Map<ContactId, Contact>
-
-/// Domain errors returned through Result instead of exceptions.
-type ContactError =
-    | EmptyName
-    | NameTooLong
-    | InvalidName
-    | InvalidPhone
-    | InvalidEmail
-    | DuplicateContact
-    | ContactNotFound of ContactId
-    | NoContactSelected
-
-type OperationResult<'T> = Result<'T, ContactError>
-
+/// Shared kernel for all feature modules: store helpers used by
+/// AddContact, EditContact, DeleteContact and the search features.
+/// Feature implementations live in their own files.
 module ContactOperations =
 
     /// Empty store.

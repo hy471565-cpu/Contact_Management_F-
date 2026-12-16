@@ -1,6 +1,6 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
 /// FEATURE D: Delete contacts immutably.
 module DeleteContact =

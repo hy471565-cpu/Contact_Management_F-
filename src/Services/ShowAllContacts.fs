@@ -1,6 +1,6 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
 /// FEATURE: Show all contacts (no filter).
 /// Thin named entry point over the shared allContacts query so the UI and

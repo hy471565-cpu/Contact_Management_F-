@@ -1,6 +1,6 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
 /// Small pure state machine for the WinForms edit mode.
 /// The UI holds an EditMode value; transitions are pure functions.

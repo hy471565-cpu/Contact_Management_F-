@@ -3,8 +3,8 @@ namespace ContactManager.Tests
 open System
 open System.IO
 open Xunit
-open ContactManager.Domain
-open ContactManager.Application
+open ContactManager.Models
+open ContactManager.Services
 open ContactManager.Infrastructure
 
 module Member6Tests =

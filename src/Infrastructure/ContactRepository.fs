@@ -3,8 +3,8 @@ namespace ContactManager.Infrastructure
 open System
 open System.IO
 open System.Text.Json
-open ContactManager.Domain
-open ContactManager.Application
+open ContactManager.Models
+open ContactManager.Services
 
 /// Persists the immutable ContactStore as a JSON array of contacts.
 /// Pure load/save functions; the UI decides when to call them.

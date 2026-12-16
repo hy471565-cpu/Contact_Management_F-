@@ -4,30 +4,35 @@
 
 ```
 src/
-  Domain/           net10.0   Contact record + validation (no dependencies)
-  Application/      net10.0   Pure contact operations over immutable Map
-  Infrastructure/   net10.0   JSON file persistence (depends on Domain + Application)
-  App/              net10.0-windows  Windows Forms UI (depends on all)
-tests/              net10.0   xUnit tests (depends on Domain + Application + Infrastructure)
+  Models/          net10.0   Contact/PhoneNumber records, ContactStore, ContactError, EditMode (no dependencies)
+  Services/        net10.0   Validation + pure contact operations over immutable Map (depends on Models)
+  Infrastructure/  net10.0   JSON persistence + audit log (depends on Models + Services)
+  UI/              net10.0-windows  Windows Forms UI (depends on all)
+tests/             net10.0   xUnit tests (depends on Models + Services + Infrastructure)
 ```
 
-Dependency direction is strictly downward: App -> Infrastructure -> Application -> Domain.
+Dependency direction is strictly downward: UI -> Infrastructure -> Services -> Models.
 No circular dependencies.
 
-## Domain (`src/Domain/Contact.fs`)
+## Models (`src/Models/`)
+
+Namespace `ContactManager.Models`. Pure data types, no service or UI dependencies.
 
 - `ContactId` = `System.Guid`.
 - `Contact` — immutable F# record `{ Id; Name; Phone; Email }`.
-- `ContactValidation` — pure functions: `isValidName`, `isValidPhone`,
-  `isValidEmail`, `normalizePhone` (digits only), `normalizeName` (trim + lowercase).
+- `PhoneNumber` — record `{ Raw; Digits }` with `normalize`/`isValid`/`tryCreate`/`formatDisplay`.
+- `ContactStore = Map<ContactId, Contact>`, `ContactError` DU, `OperationResult<'T>`.
+- `EditMode` DU (`Browsing | Editing of ContactId`) — pure UI-state machine.
 
-## Application (`src/Application/`)
+## Services (`src/Services/`)
 
-One file per feature so team members can work independently:
+Namespace `ContactManager.Services`. One file per feature so team members can
+work independently:
 
 | File | Module | Public functions |
 |---|---|---|
-| `ContactOperations.fs` | `ContactOperations` | shared kernel: `ContactStore`, `ContactError`, `OperationResult`, `emptyStore`, `allContacts`, `validateFields`, `isDuplicateContact`, `tryFindContact` |
+| `ContactValidation.fs` | `ContactValidation` | `isValidName`, `isValidPhone`, `isValidEmail`, `normalizePhone`, `normalizeName`, `normalizeEmail` |
+| `ContactOperations.fs` | `ContactOperations` | shared kernel: `emptyStore`, `allContacts`, `validateFields`, `isDuplicateContact`, `tryFindContact` |
 | `AddContact.fs` | `AddContact` | `tryAddContact` |
 | `ShowAllContacts.fs` | `ShowAllContacts` | `showAllContacts` |
 | `SearchByName.fs` | `SearchByName` | `searchByName`, `searchByNameRanked` |
@@ -63,7 +68,7 @@ Business rules:
   `%LocalAppData%\ContactManager\contacts.json` (override with `Some path`).
 - Uses `System.Text.Json`; the store Map is serialized as a flat array.
 
-## Presentation (`src/App/`)
+## Presentation (`src/UI/`)
 
 - `MainForm.fs` — single form: name/phone/email inputs, DataGridView,
   Add / Search by Name / Search by Phone / Show All / Edit / Delete /
@@ -80,12 +85,12 @@ missing file and corrupt file.
 
 ## Extension points for team members
 
-- New pure feature functions go in their own file under `src/Application/`
+- New pure feature functions go in their own file under `src/Services/`
   (e.g. `MyFeature.fs` with `module MyFeature`), then add a
-  `<Compile Include>` line to `Application.fsproj` **after**
+  `<Compile Include>` line to `Services.fsproj` **after**
   `ContactOperations.fs` (respect F# compile order). Do not edit other
   members' feature files — the shared kernel (`ContactOperations.fs`),
-  Domain, Infrastructure and MainForm are the only shared surfaces.
-- New validation rules go in `Domain/Contact.fs` (`ContactValidation`).
+  Models, Infrastructure and MainForm are the only shared surfaces.
+- New validation rules go in `src/Services/ContactValidation.fs` (`ContactValidation`).
 - New UI controls go in `MainForm.fs` `Initialize()`.
 - New tests: add a `.fs` file and a `<Compile Include>` line in `Tests.fsproj`.

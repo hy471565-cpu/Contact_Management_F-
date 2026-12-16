@@ -16,22 +16,22 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
 | D. Delete contacts | `DeleteContact.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog + JSON-lines audit log |
 | Map/Record storage | `Contact` F# record stored in an immutable `Map<ContactId, Contact>` |
 | FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates, `EditMode` state machine |
-| Windows Forms UI | `src/App/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
+| Windows Forms UI | `src/UI/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
 | Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) + `AuditLog` (`audit.log`) |
 | Bonus: CSV export/import | `ExportContacts.toCsv`/`exportStore` (**Export CSV** + SaveFileDialog) and `ImportContacts.parseCsv`/`importCsv`/`tryImportFile` (**Import CSV** + OpenFileDialog) with validation, duplicate rejection and import summary |
 
 ## Requirements-to-code mapping
 
-- **Domain** (`src/Domain/Contact.fs`): `Contact` record, `ContactId`, `ContactValidation`.
-- **Application** (`src/Application/`): one file per feature —
-  `ContactOperations.fs` (shared kernel: `ContactStore = Map<ContactId, Contact>`,
-  `ContactError`, `validateFields`, `isDuplicateContact`, `tryFindContact`,
-  `allContacts`), `AddContact.fs`, `ShowAllContacts.fs`, `SearchByName.fs`,
-  `SearchByPhone.fs`, `SearchAll.fs`, `EditContact.fs`, `DeleteContact.fs`,
-  `ExportContacts.fs`, `ImportContacts.fs`, `EditLogic.fs` (edit-mode state
-  machine). All pure.
-- **Infrastructure** (`src/Infrastructure/ContactRepository.fs`): `load`/`save` JSON persistence.
-- **Presentation** (`src/App/`): `MainForm.fs` (UI), `Program.fs` (entry point).
+- **Models** (`src/Models/`): `Contact` record, `ContactId`, `PhoneNumber`,
+  `ContactStore`, `ContactError`, `EditMode` — pure data types, no dependencies.
+- **Services** (`src/Services/`): `ContactValidation.fs` + one file per
+  feature — `ContactOperations.fs` (shared kernel), `AddContact.fs`,
+  `ShowAllContacts.fs`, `SearchByName.fs`, `SearchByPhone.fs`, `SearchAll.fs`,
+  `EditContact.fs`, `DeleteContact.fs`, `ExportContacts.fs`, `ImportContacts.fs`.
+  All pure.
+- **Infrastructure** (`src/Infrastructure/`): `ContactRepository.fs` (JSON
+  persistence) + `AuditLog.fs` (JSON-lines audit trail).
+- **UI** (`src/UI/`): `MainForm.fs` (WinForms), `Program.fs` (entry point).
 - **Tests** (`tests/`): xUnit tests for every operation and persistence.
 
 ## Prerequisites
@@ -48,7 +48,7 @@ dotnet build ContactManager.slnx
 ## Run
 
 ```bash
-dotnet run --project src/App/App.fsproj
+dotnet run --project src/UI/UI.fsproj
 ```
 
 On machines where Smart App Control / WDAC blocks the unsigned built
@@ -68,7 +68,7 @@ Contacts persist between runs in `%LocalAppData%\ContactManager\contacts.json`.
 dotnet test ContactManager.slnx
 ```
 
-The suite contains **40 xUnit tests** (17 core + 23 member-task tests).
+The suite contains **55 xUnit tests** (17 core + 23 member-task + 15 CSV).
 In CI (`.github/workflows/ci.yml`) all tests execute and pass on the
 Windows runner; locally, Smart App Control may block unsigned test DLLs.
 

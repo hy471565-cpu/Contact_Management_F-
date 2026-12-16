@@ -31,7 +31,7 @@ Expected output: `Build succeeded. 0 Error(s)` (FS0760 warnings are harmless).
 ## 4. Run the app
 
 ```bash
-dotnet run --project src/App/App.fsproj
+dotnet run --project src/UI/UI.fsproj
 ```
 
 The main window opens. Contacts are saved automatically to
@@ -43,7 +43,7 @@ The main window opens. Contacts are saved automatically to
 dotnet test ContactManager.slnx
 ```
 
-Expected: `Passed! - Failed: 0` — the suite has 40 tests (17 core + member-task tests).
+Expected: `Passed! - Failed: 0` — the suite has 55 tests (17 core + member-task + CSV tests).
 
 > **Smart App Control note:** Windows 11 machines with Smart App Control = On
 > may block freshly built unsigned DLLs (`0x800711C7`). This is an OS security
@@ -55,14 +55,16 @@ Expected: `Passed! - Failed: 0` — the suite has 40 tests (17 core + member-tas
 
 ```
 ContactManager.slnx     solution (SDK-style .slnx)
-src/Domain/             Contact.fs, PhoneNumber.fs — records + validation
-src/Application/        one file per feature: ContactOperations.fs (shared
-                        kernel), AddContact/ShowAllContacts/SearchByName/
-                        SearchByPhone/SearchAll/EditContact/DeleteContact.fs,
-                        EditLogic.fs — pure Map ops
+src/Models/             Contact.fs, PhoneNumber.fs, ContactStore.fs,
+                        EditLogic.fs — records + shared types (no deps)
+src/Services/           ContactValidation.fs + one file per feature:
+                        ContactOperations.fs (shared kernel), AddContact/
+                        ShowAllContacts/SearchByName/SearchByPhone/
+                        SearchAll/EditContact/DeleteContact/ExportContacts/
+                        ImportContacts.fs — pure Map ops
 src/Infrastructure/     ContactRepository.fs, AuditLog.fs — JSON persistence
-src/App/                MainForm.fs, Program.fs — WinForms UI
-tests/                  xUnit tests (core + Member2-6)
+src/UI/                 MainForm.fs, Program.fs — WinForms UI
+tests/                  xUnit tests (core + Member2-6 + Csv)
 scripts/                verify.fsx — F# Interactive smoke test
 docs/                   architecture, team tasks, prompts
 ```

@@ -1,4 +1,4 @@
-namespace ContactManager.App
+namespace ContactManager.UI
 
 open System
 open System.Windows.Forms

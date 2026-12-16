@@ -1,18 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
-    <!-- No apphost .exe: run via `dotnet run` / `dotnet App.dll`.
-         Avoids unsigned-apphost blocks under Smart App Control / WDAC. -->
     <UseAppHost>false</UseAppHost>
-    <Description>Windows Forms presentation layer for the Contact Management System.</Description>
+    <OutputType>WinExe</OutputType>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Domain\Domain.fsproj" />
-    <ProjectReference Include="..\Application\Application.fsproj" />
+    <ProjectReference Include="..\Models\Models.fsproj" />
+    <ProjectReference Include="..\Services\Services.fsproj" />
     <ProjectReference Include="..\Infrastructure\Infrastructure.fsproj" />
   </ItemGroup>
 

@@ -1,6 +1,6 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
-open ContactManager.Domain
+open ContactManager.Models
 
 /// FEATURE: combined search across name, phone digits and email.
 /// Returns deduplicated contacts sorted by name.

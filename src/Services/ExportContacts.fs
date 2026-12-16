@@ -1,7 +1,7 @@
-namespace ContactManager.Application
+namespace ContactManager.Services
 
 open System.IO
-open ContactManager.Domain
+open ContactManager.Models
 
 /// FEATURE (bonus): Export contacts to CSV.
 /// Pure CSV generation plus a safe file-save wrapper. No UI dependencies.

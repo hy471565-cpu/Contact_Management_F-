@@ -1,8 +1,8 @@
 namespace ContactManager.Tests
 
 open Xunit
-open ContactManager.Domain
-open ContactManager.Application
+open ContactManager.Models
+open ContactManager.Services
 
 module ContactOperationsTests =
 

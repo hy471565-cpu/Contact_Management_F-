@@ -1,10 +1,10 @@
-namespace ContactManager.App
+namespace ContactManager.UI
 
 open System
 open System.Drawing
 open System.Windows.Forms
-open ContactManager.Domain
-open ContactManager.Application
+open ContactManager.Models
+open ContactManager.Services
 open ContactManager.Infrastructure
 
 /// Main window. Holds the immutable ContactStore; every mutation goes through

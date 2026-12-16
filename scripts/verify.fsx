@@ -3,26 +3,28 @@
 // Exercises all official operations plus member-task extensions.
 // Exits non-zero if any check fails. Does NOT require building the solution.
 
-#load "../src/Domain/Contact.fs"
-#load "../src/Domain/PhoneNumber.fs"
-#load "../src/Application/ContactOperations.fs"
-#load "../src/Application/EditLogic.fs"
-#load "../src/Application/AddContact.fs"
-#load "../src/Application/ShowAllContacts.fs"
-#load "../src/Application/SearchByName.fs"
-#load "../src/Application/SearchByPhone.fs"
-#load "../src/Application/SearchAll.fs"
-#load "../src/Application/EditContact.fs"
-#load "../src/Application/DeleteContact.fs"
-#load "../src/Application/ExportContacts.fs"
-#load "../src/Application/ImportContacts.fs"
+#load "../src/Models/Contact.fs"
+#load "../src/Models/PhoneNumber.fs"
+#load "../src/Models/ContactStore.fs"
+#load "../src/Models/EditLogic.fs"
+#load "../src/Services/ContactValidation.fs"
+#load "../src/Services/ContactOperations.fs"
+#load "../src/Services/AddContact.fs"
+#load "../src/Services/ShowAllContacts.fs"
+#load "../src/Services/SearchByName.fs"
+#load "../src/Services/SearchByPhone.fs"
+#load "../src/Services/SearchAll.fs"
+#load "../src/Services/EditContact.fs"
+#load "../src/Services/DeleteContact.fs"
+#load "../src/Services/ExportContacts.fs"
+#load "../src/Services/ImportContacts.fs"
 #load "../src/Infrastructure/ContactRepository.fs"
 #load "../src/Infrastructure/AuditLog.fs"
 
 open System
 open System.IO
-open ContactManager.Domain
-open ContactManager.Application
+open ContactManager.Models
+open ContactManager.Services
 open ContactManager.Infrastructure
 
 let mutable failures = 0
