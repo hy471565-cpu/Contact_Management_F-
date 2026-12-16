@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Models layer: immutable contact records, store types and errors. No UI or service dependencies.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Contact.fs" />
+    <Compile Include="PhoneNumber.fs" />
+    <Compile Include="ContactStore.fs" />
+    <Compile Include="EditLogic.fs" />
+  </ItemGroup>
+
+</Project>
