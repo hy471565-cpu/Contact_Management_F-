@@ -1,40 +1,25 @@
-# Member 6 — Delete Contact
+# Member 6 — UI (WinForms)
 
-## Assigned feature
-Delete contacts immutably — single and batch — with missing-contact handling.
+## Files you own
+- `src/UI/MainForm.fs` — the entire form
+- `src/UI/Program.fs` — STAThread entry point
+- `src/UI/UI.fsproj`
 
-## Files you own (do not touch any other file)
-- `src/Services/DeleteContact.fs`
+## Responsibilities
+- All WinForms controls: name/phone/email inputs, search box, DataGridView, buttons (Add, Search by Name, Search by Phone, Search All, Show All, Edit, Delete, Clear Fields, Export CSV, Import CSV, Cancel).
+- Event handlers, keyboard shortcuts (Enter=save/search, F5=show all, Del=delete, double-click=edit), empty-state label, status bar.
+- Read input → call Services feature modules → update grid/messages → persist via `ContactRepository.save`.
 
-Note: the UI confirmation dialog (Yes/No `MessageBox`) lives in `MainForm.fs` — coordinator-owned. Your module only removes contacts from the store; document this flow in your submission notes.
+## Rules
+- UI holds ONLY state (`store`, `currentFilter`, `editMode`) — zero business logic. All logic comes from Services.
+- Do NOT modify Services/Models files — if a function is missing, ask the coordinator.
+- Keep the visual design unchanged.
 
-## Required functions & signatures
+## Dependencies (read-only)
+`ContactManager.Models` + `ContactManager.Services` feature modules + `ContactManager.Infrastructure.ContactRepository`.
 
-Module `DeleteContact` (namespace `ContactManager.Services`):
+## Testing
+Manual verification via `dotnet fsi scripts/run-app.fsx` (coordinator runs it); suggest `check`-style scenarios in your notes.
 
-```fsharp
-val tryDeleteContact : store: ContactStore -> id: ContactId -> OperationResult<ContactStore>
-
-val tryDeleteContacts :
-    store: ContactStore -> ids: ContactId list
-    -> ContactStore * ContactId list * ContactId list
-```
-
-- `tryDeleteContact`: `Ok newStore` (immutable `Map.remove`) or `Error (ContactNotFound id)`.
-- `tryDeleteContacts`: returns `(newStore, deletedIds, missingIds)` — removes every id that exists, reports the rest as missing. Pure; original store unchanged.
-
-## Dependencies (read-only, coordinator-owned)
-- `ContactManager.Models`: `ContactId`, `ContactStore`, `ContactError`, `OperationResult`
-
-## Expected behavior
-- Deleting a non-existent id → `Error (ContactNotFound id)`, store unchanged.
-- Batch delete of `[exists; missing]` → newStore without the existing one, `deletedIds=[exists]`, `missingIds=[missing]`.
-- No exceptions for missing ids in batch mode.
-
-## Testing requirements
-Provide suggested `check` lines for `scripts/verify.fsx`: single delete, delete-missing error, batch delete partitioning, immutability.
-
-## Integration instructions
-1. Submit `DeleteContact.fs` as-is.
-2. Coordinator adds one `<Compile Include>` to `Services.fsproj`.
-3. Coordinator wires the Delete button + Del key in `MainForm.fs`: confirm dialog → `tryDeleteContact` → `ContactRepository.save` → grid refresh. (Clear Fields button is plain UI — no service call needed.)
+## Integration
+Submit files as-is; coordinator is the only one who edits button→module wiring if signatures change.

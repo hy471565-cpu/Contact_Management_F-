@@ -1,38 +1,28 @@
-# Member 2 — Search by Name
+# Member 2 — Services Base (Validation, Kernel, Add, Show All)
 
-## Assigned feature
-Search contacts by name: partial matching, case-insensitive.
+## Files you own
+- `src/Services/ContactValidation.fs` — `isValidName`, `isValidPhone`, `isValidEmail`, `normalizePhone`, `normalizeName`, `normalizeEmail`
+- `src/Services/ContactOperations.fs` — shared kernel: `emptyStore`, `allContacts`, `validateFields`, `isDuplicateContact`, `tryFindContact`
+- `src/Services/AddContact.fs` — `tryAddContact`
+- `src/Services/ShowAllContacts.fs` — `showAllContacts`
 
-## Files you own (do not touch any other file)
-- `src/Services/SearchByName.fs`
+## Responsibilities
+- All field validation rules and normalizers (single source of truth — other members call these, never re-implement).
+- Duplicate detection (same normalized name AND phone).
+- Add-contact operation returning a NEW immutable store.
+- Show-all query ordered by name.
 
-## Required functions & signatures
-
-Module `SearchByName` (namespace `ContactManager.Services`):
-
+## Signatures
 ```fsharp
-val searchByName : store: ContactStore -> query: string -> Contact list
-
-val searchByNameRanked : store: ContactStore -> query: string -> (Contact * int) list
+tryAddContact : ContactStore -> string -> string -> string -> OperationResult<ContactStore * Contact>
+showAllContacts : ContactStore -> Contact list
 ```
 
-- `searchByName`: partial, case-insensitive substring match on normalized name; blank query → `[]`; results sorted by name.
-- `searchByNameRanked`: scoring — exact normalized match = 3, starts-with = 2, substring = 1; sorted by score descending then name; blank query → `[]`.
+## Dependencies (read-only)
+`ContactManager.Models` types only. Your files compile FIRST in `Services.fsproj` (before all feature files) — other members depend on your validation/kernel.
 
-## Dependencies (read-only, coordinator-owned)
-- `ContactManager.Models`: `Contact`, `ContactStore`
-- `ContactManager.Services.ContactValidation`: `normalizeName`
+## Testing
+Suggest `check` lines for `verify.fsproj`: valid add, each validation error, duplicate rejection, immutability.
 
-## Expected behavior
-- "ali" matches "Alice Smith" and "Alicia Jones".
-- Case is ignored ("ALI" = "ali").
-- Whitespace-only query returns an empty list, never all contacts.
-- Pure function: no mutation, no side effects.
-
-## Testing requirements
-Provide suggested `check` lines for `scripts/verify.fsx`: partial match, case-insensitivity, empty query, ranked ordering (exact > prefix > substring).
-
-## Integration instructions
-1. Submit `SearchByName.fs` as-is.
-2. Coordinator adds one `<Compile Include>` to `Services.fsproj` (after `ContactOperations.fs`).
-3. Coordinator points the "Search by Name" button (and Enter key in the search box) at `SearchByName.searchByName`.
+## Integration
+Submit files as-is; coordinator adds Compile entries after `ContactValidation.fs`/`ContactOperations.fs` in `Services.fsproj`.
