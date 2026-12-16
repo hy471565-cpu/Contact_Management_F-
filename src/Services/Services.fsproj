@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Services layer: pure functional contact operations over an immutable Map.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Models\Models.fsproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="ContactValidation.fs" />
+    <Compile Include="ContactOperations.fs" />
+    <Compile Include="AddContact.fs" />
+    <Compile Include="ShowAllContacts.fs" />
+    <Compile Include="SearchByName.fs" />
+    <Compile Include="SearchByPhone.fs" />
+    <Compile Include="SearchAll.fs" />
+    <Compile Include="EditContact.fs" />
+    <Compile Include="DeleteContact.fs" />
+    <Compile Include="ExportContacts.fs" />
+    <Compile Include="ImportContacts.fs" />
+  </ItemGroup>
+
+</Project>
