@@ -19,7 +19,6 @@
 #load "../src/Services/ExportContacts.fs"
 #load "../src/Services/ImportContacts.fs"
 #load "../src/Infrastructure/ContactRepository.fs"
-#load "../src/Infrastructure/AuditLog.fs"
 
 open System
 open System.IO
@@ -102,18 +101,14 @@ check "batch delete" (Map.count ns = 0 && del.Length = 2 && miss.Length = 1)
 check "phone tryCreate" (PhoneNumber.tryCreate "+1 (555) 123-4567" |> Result.isOk)
 check "phone format" ((match PhoneNumber.tryCreate "5551234567" with Ok p -> PhoneNumber.formatDisplay p | Error _ -> "") = "(555) 123-4567")
 
-// ---------- Persistence + Audit ----------
+// ---------- Persistence ----------
 let tmp = Path.Combine(Path.GetTempPath(), $"cm-verify-{Guid.NewGuid()}.json")
-let auditTmp = Path.Combine(Path.GetTempPath(), $"cm-audit-{Guid.NewGuid()}.log")
 try
     ContactRepository.save s5 (Some tmp)
     let loaded = ContactRepository.load (Some tmp)
     check "persist" (Map.count loaded = 2)
-    AuditLog.logDeletes (ContactOperations.allContacts s5) (Some auditTmp)
-    check "audit" ((File.ReadAllLines auditTmp).Length = 2)
 finally
     if File.Exists tmp then File.Delete tmp |> ignore
-    if File.Exists auditTmp then File.Delete auditTmp |> ignore
 
 // ---------- CSV export/import (bonus) ----------
 let csvText = ExportContacts.toCsv (ContactOperations.allContacts s5)

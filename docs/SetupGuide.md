@@ -43,7 +43,7 @@ The main window opens. Contacts are saved automatically to
 dotnet fsi scripts/verify.fsx
 ```
 
-Expected: `ALL CHECKS PASSED` — 34 checks covering every feature.
+Expected: `ALL CHECKS PASSED` — 33 checks covering every feature.
 
 > **Smart App Control note:** Windows machines with Smart App Control = On
 > may block freshly built unsigned DLLs (`0x800711C7`). This is an OS security
@@ -61,9 +61,9 @@ src/Services/           ContactValidation.fs + one file per feature:
                         ShowAllContacts/SearchByName/SearchByPhone/
                         SearchAll/EditContact/DeleteContact/ExportContacts/
                         ImportContacts.fs — pure Map ops
-src/Infrastructure/     ContactRepository.fs, AuditLog.fs — JSON persistence
+src/Infrastructure/     ContactRepository.fs — JSON persistence
 src/UI/                 MainForm.fs, Program.fs — WinForms UI
-scripts/                verify.fsx (34-check smoke test), run-app.fsx launcher
+scripts/                verify.fsx (33-check smoke test), run-app.fsx launcher
 docs/                   architecture
 ```
 

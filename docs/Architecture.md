@@ -6,7 +6,7 @@
 src/
   Models/          net10.0   Contact/PhoneNumber records, ContactStore, ContactError, EditMode (no dependencies)
   Services/        net10.0   Validation + pure contact operations over immutable Map (depends on Models)
-  Infrastructure/  net10.0   JSON persistence + audit log (depends on Models + Services)
+  Infrastructure/  net10.0   JSON persistence (depends on Models + Services)
   UI/              net10.0-windows  Windows Forms UI (depends on all)
 tests/             (removed — verification via scripts/verify.fsx)
 ```
@@ -80,8 +80,8 @@ Business rules:
 ## Verification (`scripts/`)
 
 `verify.fsx` — F# Interactive script that `#load`s every source file and
-runs 34 checks covering all five official features plus CSV import/export,
-persistence and audit logging. Exits non-zero on failure.
+runs 33 checks covering all five official features plus CSV import/export
+and persistence. Exits non-zero on failure.
 
 ## Extension points for team members
 

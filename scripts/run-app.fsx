@@ -29,7 +29,6 @@
 #load "../src/Services/ExportContacts.fs"
 #load "../src/Services/ImportContacts.fs"
 #load "../src/Infrastructure/ContactRepository.fs"
-#load "../src/Infrastructure/AuditLog.fs"
 #load "../src/UI/MainForm.fs"
 
 open System

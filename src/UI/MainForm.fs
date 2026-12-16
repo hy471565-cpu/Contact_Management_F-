@@ -165,20 +165,16 @@ type MainForm() =
                 MessageBox.Show("Delete the selected contact?", "Confirm Delete",
                                 MessageBoxButtons.YesNo, MessageBoxIcon.Question)
             if answer = DialogResult.Yes then
-                match ContactOperations.tryFindContact store id with
-                | None -> setStatus "Contact not found."
-                | Some contact ->
-                    match DeleteContact.tryDeleteContact store id with
-                    | Error e ->
-                        MessageBox.Show(describeError e, "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
-                    | Ok newStore ->
-                        store <- newStore
-                        ContactRepository.save store None
-                        AuditLog.logDelete contact None
-                        if EditMode.targetId editMode = Some id then x.ExitEditMode ()
-                        clearFields()
-                        refreshGrid()
-                        setStatus "Contact deleted."
+                match DeleteContact.tryDeleteContact store id with
+                | Error e ->
+                    MessageBox.Show(describeError e, "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning) |> ignore
+                | Ok newStore ->
+                    store <- newStore
+                    ContactRepository.save store None
+                    if EditMode.targetId editMode = Some id then x.ExitEditMode ()
+                    clearFields()
+                    refreshGrid()
+                    setStatus "Contact deleted."
 
     member private x.ExportCsv() =
         let dlg = SaveFileDialog(

@@ -13,11 +13,11 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
 | B. Search by phone (partial digits) | `SearchByPhone.searchByPhone` (exact) + `searchByPhonePartial` (digit-substring, used by **Search by Phone**) |
 | B+. Search all fields | `SearchAll.searchAll` (name OR phone digits OR email) + **Search All** button |
 | C. Edit contact details | `EditContact.tryUpdateContact` + dedicated edit mode (**Edit** → **Save**/**Cancel**) |
-| D. Delete contacts | `DeleteContact.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog + JSON-lines audit log |
+| D. Delete contacts | `DeleteContact.tryDeleteContact` + `tryDeleteContacts` (batch) + confirmation dialog |
 | Map/Record storage | `Contact` F# record stored in an immutable `Map<ContactId, Contact>` |
 | FP search/update techniques | Pure functions, `Result`/`Option`, immutable updates, `EditMode` state machine |
 | Windows Forms UI | `src/UI/MainForm.fs` — keyboard shortcuts (Enter=save, F5=show all, Del=delete), empty-state label, double-click to edit |
-| Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) + `AuditLog` (`audit.log`) |
+| Persistence | JSON file via `ContactRepository` (`%LocalAppData%\ContactManager\contacts.json`) |
 | Bonus: CSV export/import | `ExportContacts.toCsv`/`exportStore` (**Export CSV** + SaveFileDialog) and `ImportContacts.parseCsv`/`importCsv`/`tryImportFile` (**Import CSV** + OpenFileDialog) with validation, duplicate rejection and import summary |
 
 ## Requirements-to-code mapping
@@ -29,8 +29,7 @@ adding, updating, searching and deleting contacts — built with **F#**, **.NET*
   `ShowAllContacts.fs`, `SearchByName.fs`, `SearchByPhone.fs`, `SearchAll.fs`,
   `EditContact.fs`, `DeleteContact.fs`, `ExportContacts.fs`, `ImportContacts.fs`.
   All pure.
-- **Infrastructure** (`src/Infrastructure/`): `ContactRepository.fs` (JSON
-  persistence) + `AuditLog.fs` (JSON-lines audit trail).
+- **Infrastructure** (`src/Infrastructure/`): `ContactRepository.fs` (JSON persistence).
 - **UI** (`src/UI/`): `MainForm.fs` (WinForms), `Program.fs` (entry point).
 - **Verification** (`scripts/`): `verify.fsx` smoke test, `run-app.fsx` launcher.
 
@@ -65,11 +64,11 @@ Contacts persist between runs in `%LocalAppData%\ContactManager\contacts.json`.
 ## Verify
 
 ```bash
-dotnet fsi scripts/verify.fsx   # 34 checks; exits non-zero on failure
+dotnet fsi scripts/verify.fsx   # 33 checks; exits non-zero on failure
 ```
 
 The script exercises every feature (add/search/edit/delete, CSV
-import/export, persistence, audit) without requiring a build.
+import/export, persistence) without requiring a build.
 
 > Note: on machines with **Smart App Control** enabled, freshly built
 > unsigned assemblies (`App.dll` and project DLLs) can be blocked from
@@ -78,7 +77,7 @@ import/export, persistence, audit) without requiring a build.
 > (`0x800711C7`, CodeIntegrity events 3033/3077). This is an OS-level
 > security policy, not a code issue. Fully supported workarounds:
 > `dotnet fsi scripts/run-app.fsx` (GUI) and
-> `dotnet fsi scripts/verify.fsx` (34 logic checks). The permanent fix for
+> `dotnet fsi scripts/verify.fsx` (33 logic checks). The permanent fix for
 > distributed binaries is Authenticode signing with a publicly trusted
 > code-signing certificate (e.g. Azure Trusted Signing).
 
